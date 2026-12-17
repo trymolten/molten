@@ -132,6 +132,9 @@
     },
     "@dmitryrechkin/json-schema-to-zod": {
       "zod": "$zod"
+    },
+    "@prisma/config": {
+      "effect": "~3.22.6"
     }
   },
   "prisma": {

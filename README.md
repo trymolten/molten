@@ -56,25 +56,34 @@ Docker otherwise. In compose, the app reaches Docker through the mounted
 `/var/run/docker.sock`, which gives it full control of your Docker engine.
 Use this setup only for local development.
 
-## Getting Started
+## Run the app on your machine, with Postgres in Docker
 
-First, run the development server:
+Hot reload is faster when the app runs on the host. Only Postgres runs in
+Docker:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env   # add your Clerk keys
+npm install
+make db                # Postgres on localhost:5432
+npx prisma migrate deploy
+npm run dev            # localhost:3000
+npx inngest-cli@1.53.0 dev --no-discovery -u http://localhost:3000/api/inngest
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Stop a Postgres you run outside Docker first, or set `POSTGRES_PORT` in `.env`
+and point `DATABASE_URL`/`DIRECT_URL` at that port in `.env.local`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Local dev:** `.env.development` is committed and points the database,
+  app URL and Inngest at the Docker stack. `next dev` and the Prisma CLI load
+  it; production builds never do. Your keys go in `.env` (copied from
+  `.env.example`), and `.env.local` overrides anything on your machine.
+- **In Docker** (`make up`): compose sets the container's own URLs, which
+  win over every file.
+- **Deployed:** the Vercel project's Environment Variables. `.env.example`
+  marks each key production needs. `.env` files are gitignored, so none of
+  them reach a deployment.
 
 ## Learn More
 
@@ -86,6 +95,11 @@ To learn more about Next.js, take a look at the following resources:
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
 ## Deploy on Vercel
+
+Set the production values in the Vercel project's Environment Variables (see
+[Environment variables](#environment-variables)). Production deploys apply
+pending migrations against `DIRECT_URL` before the build
+(`scripts/vercel-build.sh`).
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 

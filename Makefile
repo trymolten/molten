@@ -7,7 +7,7 @@ OLLAMA_URL ?= http://localhost:11434
 OLLAMA_MODEL ?= $(or $(shell sed -n 's/^OLLAMA_MODEL=//p' .env 2>/dev/null | tr -d '"'),qwen3:8b)
 
 .DEFAULT_GOAL := help
-.PHONY: help up start down logs ps restart rebuild migrate ollama-model \
+.PHONY: help up start db down logs ps restart rebuild migrate ollama-model \
 	sandbox-image sandbox-clean sandbox-test
 
 help: ## List targets
@@ -19,6 +19,9 @@ up: ollama-model ## Start the stack in the foreground (Ctrl-C stops it)
 
 start: ollama-model ## Start the stack in the background
 	$(COMPOSE) up --detach
+
+db: ## Start only Postgres, for running the app on the host (npm run dev)
+	$(COMPOSE) up --detach --wait postgres
 
 down: ## Stop the stack (data in volumes is kept)
 	$(COMPOSE) down

@@ -5,7 +5,7 @@ import {
   MessageType,
 } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import "dotenv/config";
+import "./load-env";
 
 const adapter = new PrismaPg({
   connectionString: process.env.DATABASE_URL,
